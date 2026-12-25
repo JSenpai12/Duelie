@@ -6,8 +6,8 @@ import { Action, Badge, Panel, field, type Format } from './ui'
 
 export function Sheet({ open, title, onClose, children, side = 'right' }: { open: boolean; title: string; onClose: () => void; children: ReactNode; side?: 'left' | 'right' }) {
   return <Dialog.Root open={open} onOpenChange={v => { if (!v) onClose() }}><Dialog.Portal>
-    <Dialog.Overlay className="fixed inset-0 z-40 bg-[#231935]/35"/>
-    <Dialog.Content aria-describedby={undefined} className={`fixed inset-y-0 z-50 flex w-full flex-col bg-white shadow-2xl ${side === 'right' ? 'right-0 max-w-[560px]' : 'left-0 max-w-[310px]'}`}>
+    <Dialog.Overlay className="fixed inset-0 z-40 bg-black/30 data-[state=open]:animate-fade data-[state=closed]:animate-fade-out"/>
+    <Dialog.Content aria-describedby={undefined} className={`fixed inset-y-0 z-50 flex w-full flex-col border-line bg-solid shadow-2xl ${side === 'right' ? 'right-0 max-w-[560px] border-l data-[state=open]:animate-from-right data-[state=closed]:animate-to-right' : 'left-0 max-w-[310px] border-r data-[state=open]:animate-from-left data-[state=closed]:animate-to-left'}`}>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3"><Dialog.Title className="font-display text-[24px] font-extrabold tracking-tight">{title}</Dialog.Title><Dialog.Close asChild><button className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas" aria-label="Close panel"><X size={20}/></button></Dialog.Close></div>
       <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
     </Dialog.Content>
@@ -17,7 +17,7 @@ function Label({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1.5 font-semibold">{label}<span className="min-w-0 font-normal">{children}</span></label>
 }
 function ErrorText({ text }: { text: string }) {
-  return text ? <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{text}</p> : null
+  return text ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{text}</p> : null
 }
 const box = 'rounded-xl border border-line bg-canvas p-4'
 const clientRecord = (name: string, company: string, email: string): Client => ({ id: crypto.randomUUID(), name: name.trim(), company: company.trim(), email: email.trim(), color: colors[0] })
@@ -99,7 +99,7 @@ export function InvoiceDetails({ invoice: i, format, edit, remind, update, remov
       <Label label="Payment date"><input className={field} type="date" max={today} required value={date} onChange={e => setDate(e.target.value)}/></Label>
       <ErrorText text={error}/><div className="flex flex-wrap gap-2"><Action onClick={() => setAmount(String(balance(i)))}>Use full balance</Action><Action primary type="submit">Save payment</Action></div>
     </form>}
-    <div className="border-t border-line pt-3">{confirm ? <div className="grid gap-2"><p role="alert">Delete {i.number} and its recorded payments? This can’t be undone.</p><div className="flex flex-wrap gap-2"><Action onClick={() => setConfirm(false)}>Keep invoice</Action><Action className="!border-rose-800 !bg-rose-800 !text-white hover:!bg-rose-900" onClick={remove}>Delete permanently</Action></div></div> : <Action className="!text-rose-800" onClick={() => setConfirm(true)}><Trash2 size={16}/> Delete invoice</Action>}</div>
+    <div className="border-t border-line pt-3">{confirm ? <div className="grid gap-2"><p role="alert">Delete {i.number} and its recorded payments? This can’t be undone.</p><div className="flex flex-wrap gap-2"><Action onClick={() => setConfirm(false)}>Keep invoice</Action><Action className="!border-rose-800 !bg-rose-800 !text-white hover:!bg-rose-900" onClick={remove}>Delete permanently</Action></div></div> : <Action className="!text-red-700" onClick={() => setConfirm(true)}><Trash2 size={16}/> Delete invoice</Action>}</div>
   </div>
 }
 
@@ -120,7 +120,7 @@ export function Reminder({ invoice, prefs, format, save }: { invoice: Invoice; p
   function changeMessage(value: string) { setMessage(value); setCopied(false); setError('') }
   return <div className="grid gap-4">
     <div className={box}><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-display text-xl font-extrabold">{c.name}</h3><p className="mt-1 text-muted">{invoice.number} · {format.money(balance(invoice))} outstanding</p></div><Badge value={status(invoice)}/></div><p className="mt-2 text-muted">Due {format.date(invoice.due)}{days ? ` · ${days} day${days === 1 ? '' : 's'} overdue` : ''}</p></div>
-    <div className="rounded-lg bg-[#f1ebff] p-3 text-[#5437ab]" role="status">{copied ? 'Copied to clipboard. No email was sent.' : 'Editable draft. Duelie does not send emails.'}</div>
+    <div className="rounded-lg bg-brand/15 p-3 text-accent" role="status">{copied ? 'Copied to clipboard. No email was sent.' : 'Editable draft. Duelie does not send emails.'}</div>
     <fieldset><legend className="mb-2 font-semibold">Reminder tone</legend><div className="flex flex-wrap gap-2">{tones.map(t => <Action primary={t === tone} aria-pressed={t === tone} key={t} onClick={() => { if (t !== tone) { if (message !== messageFor(tone) && !window.confirm('Replace your edited message with a new draft?')) return; setTone(t); changeMessage(messageFor(t)) } }}>{t}</Action>)}</div></fieldset>
     <Label label="Email subject"><input className={field} value={subject} onChange={e => { setSubject(e.target.value); setCopied(false) }}/></Label>
     <Label label="Reminder message"><textarea className={field} rows={8} value={message} onChange={e => changeMessage(e.target.value)}/></Label>
@@ -138,6 +138,6 @@ export function PreferencesForm({ prefs, save }: { prefs: Preferences; save: (p:
     <Panel><div className="grid gap-4 p-5 sm:grid-cols-2"><h2 className="font-display text-xl font-extrabold sm:col-span-2">Currency & region</h2><Label label="Display currency"><select className={field} value={draft.currency} onChange={e => change('currency', e.target.value)}><option value="PHP">PHP — Philippine peso</option><option value="USD">USD — US dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British pound</option></select></Label><Label label="Regional format"><select className={field} value={draft.region} onChange={e => change('region', e.target.value)}><option value="en-PH">Philippines</option><option value="en-US">United States</option><option value="en-GB">United Kingdom</option><option value="en-IE">Ireland</option></select></Label><p className="text-muted sm:col-span-2">Changing display currency does not convert existing amounts.</p></div></Panel>
     <Panel><div className="grid gap-4 p-5 sm:grid-cols-2"><h2 className="font-display text-xl font-extrabold sm:col-span-2">Invoice & reminder defaults</h2><Label label="Payment terms (days)"><input className={field} type="number" min="0" max="365" required value={Number.isFinite(draft.terms) ? draft.terms : ''} onChange={e => change('terms', e.target.valueAsNumber)}/></Label><Label label="Follow-up interval (days)"><input className={field} type="number" min="1" max="365" required value={Number.isFinite(draft.interval) ? draft.interval : ''} onChange={e => change('interval', e.target.valueAsNumber)}/></Label><Label label="Default reminder tone"><select className={field} value={draft.tone} onChange={e => change('tone', e.target.value)}>{tones.map(t => <option key={t}>{t}</option>)}</select></Label></div></Panel>
     <Panel><div className="p-5"><h2 className="font-display text-xl font-extrabold">Subscription & billing</h2><p className="mt-2 text-muted">This is a demo workspace. There’s no active subscription or payment method to manage.</p></div></Panel>
-    <div className="flex flex-wrap items-center gap-3"><Action primary type="submit">Save settings</Action><a href={`${import.meta.env.BASE_URL}duelie-source.zip`} download="duelie-source.zip" className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-3.5 py-2 font-semibold text-accent hover:bg-canvas">Download source ZIP</a></div>
+    <div className="flex flex-wrap items-center gap-3"><Action primary type="submit">Save settings</Action><a href={`${import.meta.env.BASE_URL}duelie-source.zip`} download="duelie-source.zip" className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-3.5 py-2 font-semibold text-accent hover:bg-canvas">Download source ZIP</a></div>
   </form>
 }

@@ -1,25 +1,94 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', sans-serif;
-  --font-display: 'Manrope', sans-serif;
-  --color-ink: #201d31;
-  --color-muted: #625e73;
-  --color-accent: #6044cd;
-  --color-line: #ebe8f0;
-  --color-canvas: #f8f7fa;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --color-ink: #1d1d1f;
+  --color-muted: #66666b;
+  --color-accent: #0066cc;
+  --color-brand: #0071e3;
+  --color-on-brand: #ffffff;
+  --color-line: #e5e5ea;
+  --color-canvas: #f2f2f5;
+  --color-surface: #ffffff;
+  --color-solid: #ffffff;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-enter: enter 320ms var(--ease-smooth) backwards;
+  --animate-from-right: from-right 320ms var(--ease-smooth);
+  --animate-to-right: to-right 200ms ease-in forwards;
+  --animate-from-left: from-left 320ms var(--ease-smooth);
+  --animate-to-left: to-left 200ms ease-in forwards;
+  --animate-grow: grow 500ms var(--ease-smooth) backwards;
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes enter {
+    from {
+      transform: translateY(8px);
+    }
+  }
+  @keyframes from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes from-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes to-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes to-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer base {
-  body { @apply bg-canvas text-ink font-sans text-sm; }
-  button:not(:disabled), select { cursor: pointer; }
   html {
+    color-scheme: light;
+    background: #f0f0f3;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  body {
+    @apply text-ink font-sans text-sm;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  button,
+  a {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
 
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [role="tab"]
+  ):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
