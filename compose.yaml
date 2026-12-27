@@ -1,13 +1,18 @@
 services:
-  db:
-    image: postgres:17
-    environment:
-      POSTGRES_USER: duelie
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      POSTGRES_DB: duelie
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
     ports:
-      - "127.0.0.1:5433:5432"
+      - "8000:8000"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-volumes:
-  pgdata:
+      - ./backend/app:/app/app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
