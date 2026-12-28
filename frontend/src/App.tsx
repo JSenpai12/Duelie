@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   ArrowDown,
   ArrowDownLeft,
@@ -32,14 +32,13 @@ import {
   late,
   paid,
   parse,
-  sampleClients,
-  sampleInvoices,
   status,
   today,
   total,
   type Client,
   type Invoice,
 } from "./duelie";
+
 import { Action, Avatar, Badge, Empty, Panel, field, type Format } from "./ui";
 import Charts from "./charts";
 import {
@@ -51,6 +50,7 @@ import {
   Sheet,
 } from "./workflows";
 
+import { getClients, getInvoices, createClient, postInvoice } from "./api";
 const navigation = [
   { title: "Dashboard", icon: LayoutGrid },
   { title: "Invoices", icon: FileText },
@@ -73,8 +73,14 @@ const matchesAttention = (i: Invoice, f: string) =>
 
 export default function App() {
   const [page, setPage] = useState<Page>("Dashboard");
-  const [invoices, setInvoices] = useState(sampleInvoices);
-  const [clients, setClients] = useState(sampleClients);
+  const [clients, setClients] = useState<Client[]>([]);
+  useEffect(() => {
+    getClients().then(setClients).catch(console.error);
+  }, []);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  useEffect(() => {
+    getInvoices().then(setInvoices).catch(console.error);
+  }, []);
   const [prefs, setPrefs] = useState(defaults);
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
@@ -96,14 +102,42 @@ export default function App() {
   function notify(text: string) {
     setNotice(text);
   }
+  // New clients still being saved, so their invoice can wait for them
+  const pending = useRef(new Map<string, Promise<void>>());
+
+  function addClient(c: Client) {
+    setClients((prev) => [...prev, c]);
+    const request = createClient(c);
+    pending.current.set(c.id, request);
+    request.catch((err) => {
+      console.error(err);
+      setClients((prev) => prev.filter((x) => x.id !== c.id));
+      alert("Could not save the client.");
+    });
+  }
+
   function saveInvoice(i: Invoice) {
     setInvoices((prev) =>
       prev.some((x) => x.id === i.id)
         ? prev.map((x) => (x.id === i.id ? i : x))
         : [i, ...prev],
     );
+    (pending.current.get(i.client) ?? Promise.resolve())
+      .then(() => postInvoice(i))
+      .catch((err) => {
+        console.error(err);
+        alert("Could not save the invoice.");
+      });
   }
-  const client = (id: string) => clients.find((c) => c.id === id)!;
+
+  const client = (id: string): Client =>
+    clients.find((c) => c.id === id) ?? {
+      id,
+      name: "Unknown client",
+      company: "",
+      email: "",
+      color: "#999999",
+    };
   const format: Format = {
     money: (n, compact = false) =>
       new Intl.NumberFormat(prefs.region, {
@@ -928,7 +962,7 @@ export default function App() {
               clients={clients}
               prefs={prefs}
               format={format}
-              addClient={(c) => setClients((prev) => [...prev, c])}
+              addClient={addClient}
               save={(i) => {
                 saveInvoice(i);
                 setModal({ kind: "details", id: i.id });
@@ -970,7 +1004,7 @@ export default function App() {
           {modal.kind === "client" && (
             <ClientForm
               save={(c) => {
-                setClients((prev) => [...prev, c]);
+                addClient(c);
                 setModal(null);
                 notify("Client added.");
               }}

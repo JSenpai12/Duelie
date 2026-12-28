@@ -11,6 +11,8 @@ services:
     build: ./frontend
     ports:
       - "8443:8443"
+    environment:
+      VITE_API_URL: http://localhost:8000
     volumes:
       - ./frontend:/app
       - /app/node_modules
