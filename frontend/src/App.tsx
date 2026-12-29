@@ -1,3 +1,5 @@
+import { LogOut } from 'lucide-react'
+import { supabase } from './auth'
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowDown,
@@ -71,7 +73,7 @@ const matchesAttention = (i: Invoice, f: string) =>
   (f === "Overdue" && i.due < today) ||
   (f === "Upcoming" && attentionDate(i) > today);
 
-export default function App() {
+export default function App({ name, email, saved }: { name: string; email: string; saved?: object }) {
   const [page, setPage] = useState<Page>("Dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function App() {
   useEffect(() => {
     getInvoices().then(setInvoices).catch(console.error);
   }, []);
-  const [prefs, setPrefs] = useState(defaults);
+  const [prefs, setPrefs] = useState({ ...defaults, name, email, ...saved });
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
   const [query, setQuery] = useState("");
@@ -330,6 +332,7 @@ export default function App() {
               <span className="block text-xs text-muted">Demo workspace</span>
             </span>
           </button>
+          <button type="button" onClick={() => supabase.auth.signOut()} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold hover:bg-canvas"><LogOut size={17}/> Log out</button>
         </header>
 
         <main className="mx-auto max-w-[1360px] px-3 pt-4 pb-10 sm:px-6">
@@ -912,10 +915,10 @@ export default function App() {
                 />
                 <PreferencesForm
                   prefs={prefs}
-                  save={(p) => {
+                  save={p => { ((p) => {
                     setPrefs(p);
-                    notify("Settings saved for this session.");
-                  }}
+                    notify("Settings saved.");
+                  })(p); void supabase.auth.updateUser({ data: { name: p.name, prefs: p } }).then(({ error }) => { if (error) window.alert('Could not save settings to your account.') }) }}
                 />
               </>
             )}

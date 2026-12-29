@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.auth import current_user_id
 from app.database import get_db
 
 router = APIRouter()
@@ -28,8 +29,8 @@ from invoices i
 """)
 
 @router.get("/invoices")
-def list_invoices(db: Session = Depends(get_db)):
-    return [dict(row) for row in db.execute(QUERY).mappings()]
+def list_invoices(db: Session = Depends(get_db), user_id: str = Depends(current_user_id)):
+    return [dict(row) for row in db.execute(text(QUERY.text + " where i.user_id = :user_id"), {"user_id": user_id}).mappings()]
 
 class Item(BaseModel):
     description: str
@@ -55,7 +56,11 @@ class InvoiceIn(BaseModel):
     payments: list[Payment] = []
 
 @router.post("/invoices")
-def save_invoice(inv: InvoiceIn, db: Session = Depends(get_db)):
+def save_invoice(inv: InvoiceIn, db: Session = Depends(get_db), user_id: str = Depends(current_user_id)):
+    owned = db.execute(text("select 1 from clients where id = :id and user_id = :user_id"),
+                       {"id": inv.client, "user_id": user_id}).first()
+    if not owned:
+        raise HTTPException(404, "Client not found")
     saved = db.execute(text("""
         insert into invoices as i (id, user_id, client_id, number, issue_date, due_date,
           notes, draft, awaiting, last_contact, next_follow_up)
@@ -69,7 +74,7 @@ def save_invoice(inv: InvoiceIn, db: Session = Depends(get_db)):
         where i.user_id = excluded.user_id
         returning id
     """), {**inv.model_dump(exclude={"items", "payments"}),
-           "user_id": os.environ["DEV_USER_ID"]}).first()
+           "user_id": user_id}).first()
     if not saved:
         raise HTTPException(404, "Invoice not found")
 
