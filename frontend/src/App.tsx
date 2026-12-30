@@ -1,5 +1,5 @@
-import { LogOut } from 'lucide-react'
-import { supabase } from './auth'
+import { LogOut } from "lucide-react";
+import { supabase } from "./auth";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowDown,
@@ -37,6 +37,7 @@ import {
   status,
   today,
   total,
+  Preferences,
   type Client,
   type Invoice,
 } from "./duelie";
@@ -52,7 +53,15 @@ import {
   Sheet,
 } from "./workflows";
 
-import { getClients, getInvoices, createClient, postInvoice } from "./api";
+import {
+  getClients,
+  getInvoices,
+  createClient,
+  postInvoice,
+  deleteInvoice,
+  getProfile,
+  saveProfile,
+} from "./api";
 const navigation = [
   { title: "Dashboard", icon: LayoutGrid },
   { title: "Invoices", icon: FileText },
@@ -73,7 +82,15 @@ const matchesAttention = (i: Invoice, f: string) =>
   (f === "Overdue" && i.due < today) ||
   (f === "Upcoming" && attentionDate(i) > today);
 
-export default function App({ name, email, saved }: { name: string; email: string; saved?: object }) {
+export default function App({
+  name,
+  email,
+  saved,
+}: {
+  name: string;
+  email: string;
+  saved?: object;
+}) {
   const [page, setPage] = useState<Page>("Dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   useEffect(() => {
@@ -84,6 +101,19 @@ export default function App({ name, email, saved }: { name: string; email: strin
     getInvoices().then(setInvoices).catch(console.error);
   }, []);
   const [prefs, setPrefs] = useState({ ...defaults, name, email, ...saved });
+  useEffect(() => {
+    getProfile()
+      .then((p) => {
+        if (!p) return;
+        setPrefs((cur) => ({
+          ...cur,
+          ...p,
+          name: p.name || cur.name,
+          email: p.email || cur.email,
+        }));
+      })
+      .catch(console.error);
+  }, []);
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
   const [query, setQuery] = useState("");
@@ -332,7 +362,13 @@ export default function App({ name, email, saved }: { name: string; email: strin
               <span className="block text-xs text-muted">Demo workspace</span>
             </span>
           </button>
-          <button type="button" onClick={() => supabase.auth.signOut()} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold hover:bg-canvas"><LogOut size={17}/> Log out</button>
+          <button
+            type="button"
+            onClick={() => supabase.auth.signOut()}
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold hover:bg-canvas"
+          >
+            <LogOut size={17} /> Log out
+          </button>
         </header>
 
         <main className="mx-auto max-w-[1360px] px-3 pt-4 pb-10 sm:px-6">
@@ -914,11 +950,23 @@ export default function App({ name, email, saved }: { name: string; email: strin
                   description="Make Duelie work the way you do."
                 />
                 <PreferencesForm
+                  key={JSON.stringify(prefs)}
                   prefs={prefs}
-                  save={p => { ((p) => {
-                    setPrefs(p);
-                    notify("Settings saved.");
-                  })(p); void supabase.auth.updateUser({ data: { name: p.name, prefs: p } }).then(({ error }) => { if (error) window.alert('Could not save settings to your account.') }) }}
+                  save={(p) => {
+                    saveProfile(p)
+                      .then(async () => {
+                        setPrefs(p);
+                        notify("Settings saved.");
+                        const { error } = await supabase.auth.updateUser({
+                          data: { name: p.name, prefs: p },
+                        });
+                        if (error) console.error(error);
+                      })
+                      .catch((err) => {
+                        console.error(err);
+                        alert("Could not save your settings.");
+                      });
+                  }}
                 />
               </>
             )}
@@ -984,10 +1032,19 @@ export default function App({ name, email, saved }: { name: string; email: strin
                 saveInvoice(i);
                 notify("Invoice updated.");
               }}
+
               remove={() => {
-                setInvoices((p) => p.filter((i) => i.id !== selected.id));
+                const id = selected.id;
                 setModal(null);
-                notify("Invoice deleted.");
+                deleteInvoice(id)
+                  .then(() => {
+                    setInvoices((p) => p.filter((i) => i.id !== id));
+                    notify("Invoice deleted.");
+                  })
+                  .catch((err) => {
+                    console.error(err);
+                    alert("Could not delete the invoice.");
+                  });
               }}
             />
           )}

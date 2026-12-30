@@ -89,3 +89,13 @@ def save_invoice(inv: InvoiceIn, db: Session = Depends(get_db), user_id: str = D
             values (:invoice_id, :date, :amount)"""), {**p.model_dump(), "invoice_id": inv.id})
     db.commit()
     return {"id": inv.id}
+
+@router.delete("/invoices/{invoice_id}", status_code=204)
+def delete_invoice(invoice_id: UUID, db: Session = Depends(get_db), user_id: str = Depends(current_user_id)):
+    deleted = db.execute(
+        text("delete from invoices where id = :id and user_id = :user_id returning id"),
+        {"id": invoice_id, "user_id": user_id},
+    ).first()
+    if not deleted:
+        raise HTTPException(404, "Invoice not found")
+    db.commit()

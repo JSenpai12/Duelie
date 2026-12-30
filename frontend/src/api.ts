@@ -6,7 +6,8 @@ const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 async function authFetch(url: string, init: RequestInit = {}) {
   const { data } = await supabase.auth.getSession();
   const headers = new Headers(init.headers);
-  if (data.session) headers.set("Authorization", `Bearer ${data.session.access_token}`);
+  if (data.session)
+    headers.set("Authorization", `Bearer ${data.session.access_token}`);
   return fetch(url, { ...init, headers });
 }
 
@@ -36,6 +37,26 @@ export async function postInvoice(invoice: Invoice): Promise<void> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(invoice),
+  });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+}
+
+export async function deleteInvoice(id: string): Promise<void> {
+  const res = await authFetch(`${API}/invoices/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+}
+
+export async function getProfile(): Promise<Preferences | null> {
+  const res = await authFetch(`${API}/profile`);
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+}
+
+export async function saveProfile(prefs: Preferences): Promise<void> {
+  const res = await authFetch(`${API}/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(prefs),
   });
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
 }
