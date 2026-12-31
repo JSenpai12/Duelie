@@ -93,17 +93,15 @@ export default function App({
 }) {
   const [page, setPage] = useState<Page>("Dashboard");
   const [clients, setClients] = useState<Client[]>([]);
-  useEffect(() => {
-    getClients().then(setClients).catch(console.error);
-  }, []);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  useEffect(() => {
-    getInvoices().then(setInvoices).catch(console.error);
-  }, []);
   const [prefs, setPrefs] = useState({ ...defaults, name, email, ...saved });
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useEffect(() => {
-    getProfile()
-      .then((p) => {
+    Promise.all([getClients(), getInvoices(), getProfile()])
+      .then(([c, i, p]) => {
+        setClients(c);
+        setInvoices(i);
         if (!p) return;
         setPrefs((cur) => ({
           ...cur,
@@ -112,7 +110,11 @@ export default function App({
           email: p.email || cur.email,
         }));
       })
-      .catch(console.error);
+      .catch((err) => {
+        console.error(err);
+        setLoadError(true);
+      })
+      .finally(() => setLoading(false));
   }, []);
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
@@ -1102,6 +1104,31 @@ export default function App({
             </div>
           )}
         </Sheet>
+      )}
+      {(loading || loadError) && (
+        <div
+          role="status"
+          className="fixed inset-0 z-[100] grid place-items-center bg-white/30 backdrop-blur-md"
+        >
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-solid px-6 py-4 font-semibold shadow-xl">
+            {loading ? (
+              <>
+                <span className="size-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                Loading…
+              </>
+            ) : (
+              <>
+                Couldn’t load your data.
+                <button
+                  className="text-accent underline"
+                  onClick={() => window.location.reload()}
+                >
+                  Retry
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );
