@@ -97,6 +97,7 @@ export default function App({
   const [prefs, setPrefs] = useState({ ...defaults, name, email, ...saved });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   useEffect(() => {
     Promise.all([getClients(), getInvoices(), getProfile()])
       .then(([c, i, p]) => {
@@ -363,13 +364,6 @@ export default function App({
               <span className="block font-medium">{prefs.name}</span>
               <span className="block text-xs text-muted">Demo workspace</span>
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => supabase.auth.signOut()}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold hover:bg-canvas"
-          >
-            <LogOut size={17} /> Log out
           </button>
         </header>
 
@@ -1101,6 +1095,40 @@ export default function App({
               >
                 <Settings size={17} /> Account settings
               </Action>
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(true)}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 font-semibold hover:bg-canvas"
+              >
+                <LogOut size={17} /> Log Out
+              </button>
+              {confirmLogout && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="grid w-full max-w-sm gap-8 rounded-xl border border-line bg-surface p-5"
+                  >
+                    <strong>Are you sure you want to log out?</strong>
+                    <div className="flex justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmLogout(false)}
+                        className="min-h-11 rounded-full border border-line px-4 font-semibold hover:bg-canvas"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => supabase.auth.signOut()}
+                        className="min-h-11 rounded-full bg-red-600 px-4 font-semibold text-white hover:bg-red-700"
+                      >
+                        Log Out
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </Sheet>
