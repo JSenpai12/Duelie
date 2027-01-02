@@ -43,8 +43,8 @@ export default function Landing() {
               <a key={href} href={href} className="inline-flex min-h-11 items-center px-3 font-medium text-muted hover:text-ink">{label}</a>
             ))}
           </div>
-          <a href="/login" className="inline-flex min-h-11 items-center px-3 font-semibold hover:text-accent">Log in</a>
-          <a href="/signup" className={primary}>Get started</a>
+          <a href="/login?v=2" className="inline-flex min-h-11 items-center px-3 font-semibold hover:text-accent">Log in</a>
+          <a href="/signup?v=2" className={primary}>Get started</a>
         </nav>
       </header>
 
@@ -58,7 +58,7 @@ export default function Landing() {
               Invoice tracking and payment follow-up for freelancers and small businesses, without the weight of a full accounting tool.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/signup" className={primary}>Get started <ArrowRight size={16} /></a>
+              <a href="/signup?v=2" className={primary}>Get started <ArrowRight size={16} /></a>
               <a href="#features" className={secondary}>Learn more</a>
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl justify-items-center gap-5 rounded-3xl bg-[linear-gradient(135deg,#0a1f3d,#0a4f9e_60%,#0071e3)] px-6 py-16 text-center text-white">
             <h2 className={heading}>Start with your next invoice</h2>
             <p className="max-w-md text-lg text-white/85">Create an account and see what needs your attention.</p>
-            <a href="/signup" className={`${button} border-white bg-white text-ink hover:bg-canvas`}>Get started <ArrowRight size={16} /></a>
+            <a href="/signup?v=2" className={`${button} border-white bg-white text-ink hover:bg-canvas`}>Get started <ArrowRight size={16} /></a>
           </div>
         </section>
       </main>
@@ -138,7 +138,7 @@ export default function Landing() {
           </div>
           <div className="flex gap-16">
             <FooterLinks title="Explore" items={links} />
-            <FooterLinks title="Account" items={[['Log in', '/login'], ['Sign up', '/signup']]} />
+            <FooterLinks title="Account" items={[['Log in', '/login?v=2'], ['Sign up', '/signup?v=2']]} />
           </div>
         </div>
         <p className="border-t border-line py-5 text-center text-xs text-muted">© {new Date().getFullYear()} Duelie. All rights reserved.</p>

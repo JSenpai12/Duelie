@@ -72,7 +72,7 @@ export default function AuthGate() {
           {signup && <label className="grid gap-1.5 text-[15px] font-medium">Confirm password<input name="confirm" type="password" required autoComplete="new-password" className={input}/></label>}
           {message && <p role="alert" className="rounded-lg bg-canvas p-3">{message}</p>}
           <Action primary type="submit" className="!min-h-12 !text-base" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Sign up' : 'Log in'}</Action>
-          <a href={signup ? '/login' : '/signup'} className="grid min-h-11 place-items-center font-semibold text-accent">{signup ? 'I already have an account' : 'Create an account'}</a>
+          <a href={signup ? '/login?v=2' : '/signup?v=2'} className="grid min-h-11 place-items-center font-semibold text-accent">{signup ? 'I already have an account' : 'Create an account'}</a>
         </form>
       </Panel>
     </div>
