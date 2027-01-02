@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "prebuild": "git -C .. archive --format=zip -o frontend/public/duelie-source.zip HEAD || echo 'source zip skipped'"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.6",
