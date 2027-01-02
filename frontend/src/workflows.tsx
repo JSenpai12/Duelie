@@ -993,13 +993,6 @@ export function PreferencesForm({
         <Action primary type="submit">
           Save settings
         </Action>
-        <a
-          href={`${import.meta.env.BASE_URL}duelie-source.zip`}
-          download="duelie-source.zip"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-3.5 py-2 font-semibold text-accent hover:bg-canvas"
-        >
-          Download source ZIP
-        </a>
       </div>
     </form>
   );
