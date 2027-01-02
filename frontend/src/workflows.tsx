@@ -695,7 +695,8 @@ export function Reminder({
   const c = format.client(invoice.client);
   const days = late(invoice.due);
   const detail = `${invoice.number} has an outstanding balance of ${format.money(balance(invoice))} and ${days ? "was due" : "is due"} on ${format.date(invoice.due)}.`;
-  const messageFor = (tone: string) => reminderMessage(tone, c.name, detail, days, prefs.name);
+  const messageFor = (tone: string) =>
+    reminderMessage(tone, c.name, detail, days, prefs.name);
   const [tone, setTone] = useState(prefs.tone);
   const [subject, setSubject] = useState(
     `${days ? "Payment follow-up" : "Invoice reminder"}: ${invoice.number}`,
