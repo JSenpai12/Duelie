@@ -8,7 +8,10 @@ async function authFetch(url: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   if (data.session)
     headers.set("Authorization", `Bearer ${data.session.access_token}`);
-  return fetch(url, { ...init, headers });
+  const res = await fetch(url, { ...init, headers });
+  // The session is no longer valid, so sign out this browser only.
+  if (res.status === 401) await supabase.auth.signOut({ scope: "local" });
+  return res;
 }
 
 export async function getClients(): Promise<Client[]> {
