@@ -39,3 +39,5 @@ export const sampleInvoices = [
   sample(5, 'form', 'Editorial layout', 4500, 12, 6, null, 1500),
   sample(6, 'pixel', 'Creative consultation', 6500, -1, null, null, 6500),
 ]
+export const reminderMessage = (tone: string, client: string, detail: string, days: number, sender: string) =>
+  `Hi ${client} team,\n\n${tone === "Friendly" ? `Hope you're doing well! Just a quick check-in: ${detail} Could you let me know when I can expect payment?` : tone === "Firm" ? `${detail} Please confirm your expected payment date${days ? " as soon as possible" : " so I can update my records"}.` : `I’m following up on your invoice. ${detail} When you have a moment, could you share an update on the payment timeline?`}\n\n${tone === "Firm" ? "Regards," : "Thank you,"}\n${sender}`

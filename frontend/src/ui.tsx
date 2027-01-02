@@ -20,3 +20,22 @@ export function Badge({ value }: { value: string }) {
   const styles: Record<string, string> = { Overdue: 'bg-red-50 text-red-700', 'Due today': 'bg-orange-50 text-orange-800', Paid: 'bg-green-50 text-green-800', Pending: 'bg-amber-50 text-amber-800', Partial: 'bg-blue-50 text-blue-800', Draft: 'bg-gray-100 text-gray-700' }
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs leading-none font-bold whitespace-nowrap ${styles[value] || styles.Draft}`}><span aria-hidden="true" className="size-1.5 rounded-full bg-current"/>{value}</span>
 }
+export function Logo() {
+  return (
+    <span className='grid size-9 place-items-center rounded-full bg-brand text-on-brand'>
+      <svg
+        width='22'
+        height='22'
+        viewBox='0 0 24 24'
+        fill='none'
+        aria-hidden='true'
+      >
+        <path
+          d='M6 5h6.2a7 7 0 1 1 0 14H6v-4h5.9a3 3 0 1 0 0-6H6z'
+          fill='currentColor'
+        />
+        <path d='M3 11h6v2H3z' fill='#cfe4ff' />
+      </svg>
+    </span>
+  );
+}

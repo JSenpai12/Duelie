@@ -20,6 +20,7 @@ import {
   late,
   paid,
   parse,
+  reminderMessage,
   status,
   today,
   tones,
@@ -694,8 +695,7 @@ export function Reminder({
   const c = format.client(invoice.client);
   const days = late(invoice.due);
   const detail = `${invoice.number} has an outstanding balance of ${format.money(balance(invoice))} and ${days ? "was due" : "is due"} on ${format.date(invoice.due)}.`;
-  const messageFor = (tone: string) =>
-    `Hi ${c.name} team,\n\n${tone === "Friendly" ? `Hope you're doing well! Just a quick check-in: ${detail} Could you let me know when I can expect payment?` : tone === "Firm" ? `${detail} Please confirm your expected payment date${days ? " as soon as possible" : " so I can update my records"}.` : `I’m following up on your invoice. ${detail} When you have a moment, could you share an update on the payment timeline?`}\n\n${tone === "Firm" ? "Regards," : "Thank you,"}\n${prefs.name}`;
+  const messageFor = (tone: string) => reminderMessage(tone, c.name, detail, days, prefs.name);
   const [tone, setTone] = useState(prefs.tone);
   const [subject, setSubject] = useState(
     `${days ? "Payment follow-up" : "Invoice reminder"}: ${invoice.number}`,

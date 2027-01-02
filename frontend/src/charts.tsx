@@ -1,10 +1,13 @@
+import { Wallet } from "lucide-react";
 import {
   active,
   balance,
   day,
+  paid,
   status,
   today,
   total,
+  type Client,
   type Invoice,
 } from "./duelie";
 import { Panel, type Format } from "./ui";
@@ -200,5 +203,166 @@ export default function Charts({
         </ul>
       </Chart>
     </section>
+  );
+}
+
+export function ClientBalances({
+  clients,
+  invoices,
+  format,
+}: {
+  clients: Client[];
+  invoices: Invoice[];
+  format: Format;
+}) {
+  const attention = invoices.filter(active);
+  const outstanding = attention.reduce((n, i) => n + balance(i), 0);
+  return (
+    <Panel>
+                      <div className="p-5">
+                        <h2 className="text-base font-semibold">
+                          Outstanding by client
+                        </h2>
+                        <p className="text-[28px] font-bold tracking-tight tabular-nums">
+                          {format.money(outstanding)}
+                        </p>
+                        <p className="text-muted">Total</p>
+                        <ul className="mt-4 flex h-[170px] gap-3 border-b border-line">
+                          {clients.map((c) => {
+                            const owed = attention
+                              .filter((i) => i.client === c.id)
+                              .reduce((n, i) => n + balance(i), 0);
+                            const max = Math.max(
+                              1,
+                              ...clients.map((x) =>
+                                attention
+                                  .filter((i) => i.client === x.id)
+                                  .reduce((n, i) => n + balance(i), 0),
+                              ),
+                            );
+                            return (
+                              <li
+                                key={c.id}
+                                title={`${c.name}: ${format.money(owed)}`}
+                                className="flex min-w-0 flex-1 flex-col justify-end"
+                              >
+                                <span className="sr-only">
+                                  {c.name}: {format.money(owed)}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="origin-bottom animate-grow rounded-t bg-brand"
+                                  style={{ height: `${(owed / max) * 100}%` }}
+                                />
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <div
+                          aria-hidden="true"
+                          className="mt-1 flex gap-3 text-center text-xs text-muted"
+                        >
+                          {clients.map((c) => (
+                            <span
+                              key={c.id}
+                              className="min-w-0 flex-1 truncate"
+                            >
+                              {c.name.split(" ")[0]}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </Panel>
+  );
+}
+
+export function PaymentOverview({
+  invoices,
+  format,
+}: {
+  invoices: Invoice[];
+  format: Format;
+}) {
+  const outstanding = invoices.filter(active).reduce((n, i) => n + balance(i), 0);
+  const collected = invoices.reduce((n, i) => n + paid(i), 0);
+  const percent =
+    collected + outstanding
+      ? Math.round((collected / (collected + outstanding)) * 100)
+      : 0;
+  return (
+    <Panel>
+                      <div className="flex items-start justify-between px-5 pt-4">
+                        <div>
+                          <h2 className="font-display text-[22px] font-bold tracking-tight">
+                            Payment overview
+                          </h2>
+                          <p className="mt-1 text-muted">
+                            Across all active and paid invoices
+                          </p>
+                        </div>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-canvas text-muted">
+                          <Wallet size={17} />
+                        </span>
+                      </div>
+                      <div className="relative mx-auto my-4 grid size-[144px] place-items-center">
+                        <svg
+                          className="absolute inset-0 size-full -rotate-90"
+                          viewBox="0 0 144 144"
+                          aria-hidden="true"
+                        >
+                          <circle
+                            cx="72"
+                            cy="72"
+                            r="61"
+                            fill="none"
+                            stroke="#e5e5ea"
+                            strokeWidth="13"
+                          />
+                          <circle
+                            cx="72"
+                            cy="72"
+                            r="61"
+                            fill="none"
+                            stroke="#0071e3"
+                            strokeWidth="13"
+                            strokeLinecap="round"
+                            pathLength="100"
+                            strokeDasharray={`${percent} ${100 - percent}`}
+                            visibility={percent ? "visible" : "hidden"}
+                          />
+                        </svg>
+                        <div className="text-center">
+                          <p className="font-display text-[31px] font-bold tracking-tight">
+                            {percent}%
+                          </p>
+                          <p className="text-muted">Collected</p>
+                        </div>
+                      </div>
+                      <div className="space-y-2.5 border-t border-line px-5 py-3.5">
+                        {[
+                          {
+                            name: "Collected",
+                            n: collected,
+                            color: "bg-brand",
+                          },
+                          {
+                            name: "Outstanding",
+                            n: outstanding,
+                            color: "bg-gray-200",
+                          },
+                        ].map((x) => (
+                          <div
+                            className="flex items-center gap-2.5"
+                            key={x.name}
+                          >
+                            <span
+                              className={`size-2.5 rounded-full ${x.color}`}
+                            />
+                            <span className="flex-1 text-muted">{x.name}</span>
+                            <strong>{format.money(x.n)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </Panel>
   );
 }

@@ -21,6 +21,13 @@
   --animate-to-left: to-left 200ms ease-in forwards;
   --animate-grow: grow 500ms var(--ease-smooth) backwards;
 
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
   @keyframes grow {
     from {
       transform: scaleY(0);
@@ -56,6 +63,7 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
     background: #f0f0f3;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
